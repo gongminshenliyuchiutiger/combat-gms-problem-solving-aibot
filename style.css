@@ -2584,3 +2584,36 @@ body.fullscreen-mode .btn-exit-fullscreen {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   程式動態繪製題目情境 SVG 圖表樣式
+   ========================================================================== */
+.question-chart-box {
+  margin: 4px 0 6px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  z-index: 3;
+}
+
+.chart-caption {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.question-chart-box svg {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}

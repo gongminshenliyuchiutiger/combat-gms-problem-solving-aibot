@@ -106,8 +106,15 @@ function enrichQuestionData(q) {
     }
   }
 
-  // 統一移除「年」前面的多餘全形空格
-  const cleanYear = (q.year || "會考題").replace(/(\d+)[\s\u3000]+年/g, "$1年");
+  // 統一補齊遺漏年份（如 ［111.會考補考修訂］）並移除多餘空格、將「.」轉為「年」
+  let rawYear = (q.year || "").trim();
+  if (!rawYear || rawYear === "未知") {
+    const m = (q.question || "").match(/[【\[［](\d{3}[\s\u3000]*[\.年][^】\]］]+)[】\]］]/);
+    rawYear = m ? m[1] : "會考精選";
+  }
+  const cleanYear = rawYear
+    .replace(/(\d+)[\s\u3000]*\./g, "$1年")
+    .replace(/(\d+)[\s\u3000]+年/g, "$1年");
   const cleanQuestion = (q.question || "").replace(/(\d+)[\s\u3000]+年/g, "$1年");
 
   const optA = (q.options && q.options.A) || q.optA || "";
@@ -643,6 +650,9 @@ function renderQuestion() {
   // 題幹文字
   const questionTextBox = document.getElementById('question-text');
   questionTextBox.textContent = q.question;
+
+  // 若為適合視覺化圖表輔助的情境題，使用程式繪製 SVG 圖表
+  renderQuestionChart(q);
 
   // 選項按鈕
   const optionsBox = document.getElementById('options-container');
@@ -1874,6 +1884,153 @@ function initGeminiAIFeatures() {
 
   // 初始化本機設定管理（自動儲存 / 匯入 / 匯出 / 一鍵清除）
   initDataManagerModal();
+}
+
+// ==========================================
+// 14. 程式動態繪製題目情境 SVG 圖表 (Data & Relation Visualizer)
+// ==========================================
+function renderQuestionChart(q) {
+  const box = document.getElementById('question-chart-box');
+  if (!box || !q) return;
+
+  const charts = {
+    // 第 4 題：小蔓家庭關係圖
+    4: {
+      caption: '情境結構圖：小蔓的家庭成員關係（未進行收養程序）',
+      svg: `
+        <svg viewBox="0 0 560 175" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <rect x="30" y="22" width="120" height="44" rx="10" fill="rgba(148,163,184,0.16)" stroke="rgba(148,163,184,0.5)" stroke-width="1.5"/>
+          <text x="90" y="49" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">親生父親</text>
+
+          <line x1="150" y1="44" x2="220" y2="44" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="185" y="36" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">離婚</text>
+
+          <rect x="220" y="22" width="120" height="44" rx="10" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="280" y="49" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">母親</text>
+
+          <line x1="340" y1="41" x2="410" y2="41" stroke="#10b981" stroke-width="2"/>
+          <line x1="340" y1="47" x2="410" y2="47" stroke="#10b981" stroke-width="2"/>
+          <text x="375" y="34" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">4歲時再婚</text>
+
+          <rect x="410" y="22" width="120" height="44" rx="10" fill="rgba(168,85,247,0.18)" stroke="#a855f7" stroke-width="1.8"/>
+          <text x="470" y="49" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">阿德</text>
+
+          <line x1="280" y1="66" x2="280" y2="108" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="215" y="108" width="130" height="46" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="280" y="136" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">小蔓（現同住）</text>
+
+          <path d="M 345 131 Q 470 131 470 72" fill="none" stroke="rgba(148,163,184,0.65)" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="435" y="122" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.8">？關係（未收養）</text>
+        </svg>
+      `
+    },
+    // 第 13 題：維謝格拉德集團出口德國佔比統計圖
+    13: {
+      caption: '統計條形圖：維謝格拉德集團對德國出口比例',
+      svg: `
+        <svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg">
+          <text x="16" y="24" fill="currentColor" font-size="13" font-weight="700">出口目的地佔總出口比例（%）</text>
+          <rect x="140" y="42" width="380" height="24" rx="6" fill="rgba(148,163,184,0.18)"/>
+          <rect x="140" y="42" width="106" height="24" rx="6" fill="#38bdf8"/>
+          <text x="16" y="59" fill="currentColor" font-size="13" font-weight="700">出口至德國</text>
+          <text x="256" y="59" fill="#38bdf8" font-size="13" font-weight="800">約 20% ～ 30%</text>
+
+          <rect x="140" y="78" width="380" height="24" rx="6" fill="rgba(148,163,184,0.18)"/>
+          <rect x="140" y="78" width="274" height="24" rx="6" fill="rgba(148,163,184,0.45)"/>
+          <text x="16" y="95" fill="currentColor" font-size="13" font-weight="700">出口至其他國家</text>
+          <text x="424" y="95" fill="currentColor" font-size="13" font-weight="700" opacity="0.8">約 70% ～ 80%</text>
+        </svg>
+      `
+    },
+    // 第 15 題：無酬勞動壯年人口統計圖
+    15: {
+      caption: '人力運用調查示意：壯年人口因「無酬勞動」退出勞動市場規模',
+      svg: `
+        <svg viewBox="0 0 560 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="16" width="245" height="78" rx="12" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="142" y="44" text-anchor="middle" fill="#f59e0b" font-size="22" font-weight="800">約 150 萬人</text>
+          <text x="142" y="70" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">2018年因無酬勞動無法就業之壯年人口</text>
+
+          <rect x="290" y="16" width="250" height="78" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="415" y="44" text-anchor="middle" fill="#38bdf8" font-size="15" font-weight="800">主要原因：家務 / 照顧家人</text>
+          <text x="415" y="70" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="600">少子化＋高齡化 → 勞動力缺口擴大</text>
+        </svg>
+      `
+    },
+    // 第 38 題：乳牛業者家庭成員結構圖
+    38: {
+      caption: '關係結構圖：乳牛業者可放寬計入本國籍勞工之親屬範圍',
+      svg: `
+        <svg viewBox="0 0 560 165" xmlns="http://www.w3.org/2000/svg">
+          <rect x="40" y="20" width="120" height="40" rx="9" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="100" y="45" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">雇主本人</text>
+
+          <line x1="160" y1="37" x2="215" y2="37" stroke="#10b981" stroke-width="1.8"/>
+          <line x1="160" y1="43" x2="215" y2="43" stroke="#10b981" stroke-width="1.8"/>
+
+          <rect x="215" y="20" width="120" height="40" rx="9" fill="rgba(168,85,247,0.16)" stroke="#a855f7" stroke-width="1.6"/>
+          <text x="275" y="45" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">雇主的配偶(夫)</text>
+
+          <rect x="375" y="20" width="150" height="40" rx="9" fill="rgba(148,163,184,0.16)" stroke="rgba(148,163,184,0.5)" stroke-width="1.5"/>
+          <text x="450" y="45" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">雇主丈夫的父母</text>
+          <line x1="335" y1="40" x2="375" y2="40" stroke="currentColor" stroke-width="1.5"/>
+
+          <line x1="100" y1="60" x2="100" y2="105" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="25" y="105" width="150" height="40" rx="9" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="100" y="130" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">雇主的直系血親(子女)</text>
+
+          <line x1="175" y1="125" x2="235" y2="125" stroke="#10b981" stroke-width="1.8"/>
+          <rect x="235" y="105" width="150" height="40" rx="9" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.5"/>
+          <text x="310" y="130" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">雇主兒子的配偶</text>
+        </svg>
+      `
+    },
+    // 第 67 題：國會席次比例與政黨制演變圖
+    67: {
+      caption: '國會席次分佈與政黨制度演變示意圖',
+      svg: `
+        <svg viewBox="0 0 560 135" xmlns="http://www.w3.org/2000/svg">
+          <text x="16" y="22" fill="currentColor" font-size="13" font-weight="700">前三大政黨合計國會席次比例（98% 以上）</text>
+          <rect x="16" y="34" width="528" height="28" rx="7" fill="rgba(148,163,184,0.2)"/>
+          <rect x="16" y="34" width="516" height="28" rx="7" fill="url(#partyGrad)"/>
+          <defs>
+            <linearGradient id="partyGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="55%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <text x="274" y="53" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">前三大政黨總席次 ≧ 98%（其餘政黨 &lt; 2%）</text>
+
+          <rect x="16" y="80" width="250" height="42" rx="9" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="141" y="106" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">第 3～8 屆：偏向「兩黨制」</text>
+
+          <text x="280" y="106" text-anchor="middle" fill="currentColor" font-size="16" font-weight="800">→</text>
+
+          <rect x="294" y="80" width="250" height="42" rx="9" fill="rgba(168,85,247,0.14)" stroke="#a855f7" stroke-width="1.4"/>
+          <text x="419" y="106" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">第 14 屆以後：制度型態轉變</text>
+        </svg>
+      `
+    }
+  };
+
+  const chart = charts[q.id];
+  if (!chart) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="chart-caption"><i class="fa-solid fa-chart-column"></i><span>${chart.caption}</span></div>
+    ${chart.svg}
+  `;
+  box.style.display = 'flex';
 }
 
 // ==========================================
