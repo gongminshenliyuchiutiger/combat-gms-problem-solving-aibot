@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- 瀏覽器標題 -->
+  <title>會考神實戰之成為公民神不再只是夢想解題系統 Gemini AI</title>
+  
+  <!-- Font Awesome 6.5.1 CDN (網站全面使用 Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- 核心樣式 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 背景動態科技光暈 -->
+  <div class="bg-glow-orb orb-1"></div>
+  <div class="bg-glow-orb orb-2"></div>
+
+  <!-- 頂部導覽列與網頁標題 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-section">
+        <!-- 網頁標題 -->
+        <h1 class="brand-title">
+          <i class="fa-solid fa-book-journal-whills"></i>
+          <span>會考神實戰之成為公民神不再只是夢想解題系統</span>
+          <span class="brand-ai-tag"><i class="fa-solid fa-robot"></i> Gemini AI</span>
+        </h1>
+      </div>
+      
+      <div class="header-controls">
+        <!-- 字體大小調節 (投影機投影距離調整) -->
+        <div class="font-size-controls" title="投影字體大小縮放">
+          <button id="btn-font-decrease" class="font-btn" title="縮小字體">A-</button>
+          <button id="btn-font-reset" class="font-btn" title="預設字體大小">標準</button>
+          <button id="btn-font-increase" class="font-btn" title="放大字體">A+</button>
+        </div>
+
+        <!-- 音效開關切換 -->
+        <button id="btn-sound" class="btn-icon" title="切換作答音效開關">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- 依需求：明暗模式兩種即可 -->
+        <button id="theme-toggle" class="btn-icon" title="切換明暗模式">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+
+        <!-- 本機設定備份與一鍵清除按鈕 -->
+        <button id="btn-data-manager" class="btn-icon" title="本機自動儲存、匯入/匯出設定與一鍵清除">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+
+        <!-- 108 課綱反向複習按鈕 -->
+        <button id="btn-curriculum-review" class="btn-pill btn-curr-pill" title="從 108 課綱學習內容條目反向複習與找題">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <span>課綱複習</span>
+        </button>
+
+        <!-- Gemini AI 設定按鈕 -->
+        <button id="btn-ai-settings" class="btn-pill btn-ai-pill" title="設定 Gemini AI API Key 與模型">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Gemini AI</span>
+          <span id="ai-status-dot" class="ai-status-dot" title="尚未設定 API Key"></span>
+        </button>
+
+        <!-- 題庫抽屜選單按鈕 -->
+        <button id="btn-drawer" class="btn-pill" title="瀏覽全部題庫目錄與篩選">
+          <i class="fa-solid fa-list-check"></i>
+          <span>題庫導航</span>
+        </button>
+        
+        <!-- 全螢幕簡報投影模式 -->
+        <button id="btn-fullscreen" class="btn-icon" title="切換投影簡報全螢幕 (F)">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 衝刺學習進度統計條 -->
+  <section class="stats-banner">
+    <div class="stats-inner">
+      <div class="stats-group">
+        <div class="stat-item">
+          <i class="fa-solid fa-circle-notch fa-spin" style="color: var(--accent-cyan);"></i>
+          <span>衝刺進度：</span>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-pen-nib" style="color: var(--accent-gold);"></i>
+          <span>已解題：</span>
+          <strong id="stat-answered">0 / 116</strong>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i>
+          <span>答對：</span>
+          <strong id="stat-correct">0 題</strong>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-bullseye" style="color: var(--accent-purple);"></i>
+          <span>正確率：</span>
+          <strong id="stat-accuracy">0%</strong>
+        </div>
+
+        <!-- 目前篩選標籤 (若有篩選時動態出現) -->
+        <div id="active-filter-bar" class="active-filter-bar">
+          <span id="filter-desc-text">篩選中</span>
+          <button id="btn-clear-filter" class="btn-clear-filter" title="清除所有篩選">清除篩選</button>
+        </div>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-item">
+          <i class="fa-solid fa-keyboard"></i>
+          <span>快捷鍵：[←/→] 翻題 ‧ [空白鍵] 答案 ‧ [A/B/C/D] 選項 ‧ [P] 畫筆記 ‧ [Ctrl+Z] 復原</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主簡報畫布專區 -->
+  <main class="main-content">
+    
+    <!-- 小畫家畫筆記工具列 (電子白板浮動工具列) -->
+    <div id="drawing-toolbar" class="drawing-toolbar">
+      <span style="font-size: 0.88rem; font-weight: 700; color: var(--accent-cyan);">
+        <i class="fa-solid fa-pen-fancy"></i> 筆記畫筆：
+      </span>
+      <div class="color-dot color-red active" data-color="#ef4444" title="紅色重点"></div>
+      <div class="color-dot color-gold" data-color="#f59e0b" title="黃金標記"></div>
+      <div class="color-dot color-green" data-color="#10b981" title="綠色提點"></div>
+      <div class="color-dot color-cyan" data-color="#38bdf8" title="亮藍標記"></div>
+      <div class="color-dot color-white" data-color="#ffffff" title="白色粉筆"></div>
+      <button id="btn-eraser" class="btn-icon" style="width: 32px; height: 32px; font-size: 0.82rem;" title="橡皮擦">
+        <i class="fa-solid fa-eraser"></i>
+      </button>
+
+      <div class="divider-vert"></div>
+
+      <button id="btn-undo" class="btn-icon" style="width: 32px; height: 32px; font-size: 0.82rem;" title="復原上一筆 (Ctrl+Z)">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+      <button id="btn-redo" class="btn-icon" style="width: 32px; height: 32px; font-size: 0.82rem;" title="重作 (Ctrl+Y)">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+      <button id="btn-clear-canvas" class="btn-icon" style="width: 32px; height: 32px; font-size: 0.82rem;" title="清空白板">
+        <i class="fa-solid fa-trash-can"></i>
+      </button>
+
+      <div class="divider-vert"></div>
+
+      <button id="btn-close-draw" class="btn-icon" style="width: 32px; height: 32px; font-size: 0.82rem;" title="關閉畫筆模式">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- 簡報題卡 (內部疊加電子畫布) -->
+    <article class="slide-card">
+      <!-- 畫筆圖層 Canvas -->
+      <canvas id="paint-canvas"></canvas>
+      
+      <!-- 題目元資訊標籤列 -->
+      <div class="slide-header">
+        <div class="meta-badges">
+          <span id="current-id-badge" class="badge-id">
+            <i class="fa-solid fa-graduation-cap"></i> 載入中...
+          </span>
+          <span id="year-badge" class="badge-year">
+            <i class="fa-solid fa-calendar-check"></i> 會考題
+          </span>
+          <span id="category-badge" class="badge-category">
+            <i class="fa-solid fa-layer-group"></i> 公民核心篇章
+          </span>
+        </div>
+
+        <div class="slide-tools">
+          <!-- 小畫家畫筆記按鈕 -->
+          <button id="btn-draw-toggle" class="btn-icon" title="開啟小畫家畫筆記重點 (P)">
+            <i class="fa-solid fa-pen-nib"></i>
+          </button>
+          <!-- 重測本題按鈕 -->
+          <button id="btn-reset-q" class="btn-icon" style="display: none;" title="重測本題">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <!-- 錯題收藏按鈕 -->
+          <button id="btn-bookmark" class="btn-icon" title="加入收藏/錯題本">
+            <i class="fa-regular fa-bookmark"></i>
+          </button>
+          <!-- 隨機抽題按鈕 -->
+          <button id="btn-random" class="btn-icon" title="隨機抽題挑戰 (R)">
+            <i class="fa-solid fa-shuffle"></i>
+          </button>
+          <!-- 跳出全螢幕模式按鈕 (全螢幕模式下常駐顯示) -->
+          <button id="btn-exit-fullscreen" class="btn-icon btn-exit-fullscreen" title="退出全螢幕投影模式 (Esc 或 F)">
+            <i class="fa-solid fa-compress"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 題目文字 (保持自然段落與換行) -->
+      <div id="question-text" class="question-text-box">
+        題目正在載入中，請稍候...
+      </div>
+
+      <!-- 四大選項按鈕區 -->
+      <div id="options-container" class="options-container">
+        <!-- 由 JavaScript 動態產生選項 -->
+      </div>
+
+      <!-- 答案與名師神級解析專區 -->
+      <section id="explanation-card" class="explanation-card">
+        <div class="exp-header">
+          <div class="exp-title">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            會考神破題解析
+          </div>
+          <span id="exp-correct-pill" class="exp-correct-pill">
+            <i class="fa-solid fa-check"></i> 正解：
+          </span>
+        </div>
+        <div id="exp-body" class="exp-body">
+          <!-- 解析文字由 JavaScript 填入 -->
+        </div>
+      </section>
+
+      <!-- Gemini AI 深度解析與 108 課綱對應專區 -->
+      <section id="ai-analysis-card" class="ai-analysis-card">
+        <div class="ai-card-header">
+          <div class="ai-card-title">
+            <i class="fa-solid fa-robot"></i>
+            <span>公民神AI深度解析與108課綱對應</span>
+            <span id="ai-model-badge" class="ai-model-badge">gemini-2.5-flash</span>
+          </div>
+          <div class="ai-card-actions">
+            <button id="btn-ai-copy" class="ai-mini-btn" title="複製 AI 解析文字到剪貼簿">
+              <i class="fa-regular fa-copy"></i>
+              <span>複製</span>
+            </button>
+            <button id="btn-ai-reanalyze" class="ai-mini-btn" title="忽略快取，重新向 Gemini 請求分析">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>重新分析</span>
+            </button>
+            <button id="btn-ai-close" class="ai-mini-btn" title="收合 AI 解析卡片">
+              <i class="fa-solid fa-chevron-up"></i>
+              <span>收合</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="ai-analysis-body" class="ai-analysis-body">
+          <!-- AI 解析內容由 JavaScript 動態渲染 -->
+        </div>
+
+        <!-- 追問對話互動區 -->
+        <div id="ai-followup-section" class="ai-followup-section" style="display: none;">
+          <div class="ai-followup-header">
+            <i class="fa-solid fa-comments"></i>
+            <span>對這題還有疑問？向公民神AI老師追問</span>
+          </div>
+          <div id="ai-chat-history" class="ai-chat-history"></div>
+          <div class="ai-followup-input-row">
+            <input type="text" id="ai-followup-input" class="ai-followup-input" placeholder="例如：為什麼 (C) 不能選？可以舉生活例子嗎？">
+            <button id="btn-ai-followup-send" class="btn-ai-send" title="送出追問">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>送出</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </article>
+
+    <!-- 簡報底部互動控制甲板 -->
+    <footer class="control-deck">
+      <div class="nav-buttons">
+        <button id="btn-prev" class="btn-nav" title="上一題 (← 或 PageUp)">
+          <i class="fa-solid fa-chevron-left"></i>
+          <span>上一題</span>
+        </button>
+        <button id="btn-next" class="btn-nav" title="下一題 (→ 或 PageDown)">
+          <span>下一題</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="action-center-group">
+        <button id="btn-toggle-answer" class="btn-primary-action" title="揭曉答案或隱藏 (Space / Enter)">
+          <i class="fa-solid fa-lightbulb"></i>
+          <span>揭曉正解與解析</span>
+        </button>
+        <button id="btn-ai-analyze" class="btn-ai-action" title="使用 Gemini AI 進行 108 課綱對應與逐項解析">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Gemini AI 深度解析</span>
+        </button>
+      </div>
+
+      <div class="quick-jump-box">
+        <label for="jump-input"><i class="fa-solid fa-location-crosshairs"></i> 跳至第</label>
+        <input type="number" id="jump-input" class="quick-jump-input" min="1" max="116" value="1" title="輸入題號後按 Enter 直接跳轉">
+        <span>題</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 題庫抽屜側欄 (Drawer) -->
+  <div id="drawer-overlay" class="drawer-overlay"></div>
+  <aside id="drawer-panel" class="drawer-panel">
+    <div class="drawer-header">
+      <!-- 依需求改成：歷屆會考題庫導航 -->
+      <div class="drawer-title">
+        <i class="fa-solid fa-compass"></i>
+        歷屆會考題庫導航
+      </div>
+      <button id="btn-close-drawer" class="btn-icon" title="關閉題庫抽屜 (Esc)">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="drawer-scroll-body">
+      <div class="drawer-search">
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="search-input" class="search-input" placeholder="搜尋題幹關鍵字、選項或考點...">
+        </div>
+
+        <!-- 作答狀態篩選 + 錯題弱點診斷 -->
+        <div class="filter-section-row">
+          <div class="filter-section-title"><i class="fa-solid fa-filter"></i> 作答狀態</div>
+          <button type="button" id="btn-ai-diagnose" class="btn-ai-diagnose-inline" title="請公民神AI分析目前錯題，找出最需加強的課綱弱點">
+            <i class="fa-solid fa-stethoscope"></i>
+            <span>AI 錯題弱點診斷</span>
+          </button>
+        </div>
+        <div class="grid-chips-status">
+          <button class="chip-btn status-chip active" data-status="all"><i class="fa-solid fa-layer-group"></i> 全部題目</button>
+          <button class="chip-btn status-chip chip-wrong" data-status="wrong"><i class="fa-solid fa-circle-xmark"></i> 僅看錯題</button>
+          <button class="chip-btn status-chip chip-bookmark" data-status="bookmarked"><i class="fa-solid fa-bookmark"></i> 重點收藏</button>
+        </div>
+        
+        <!-- 會考年度篩選 (6欄×2行緊湊網格) -->
+        <div class="filter-section-row">
+          <div class="filter-section-title"><i class="fa-solid fa-calendar-days"></i> 會考年度</div>
+          <button class="chip-btn chip-mini year-chip active" data-year="all">全部</button>
+        </div>
+        <div class="grid-chips-years">
+          <button class="chip-btn year-chip" data-year="115">115</button>
+          <button class="chip-btn year-chip" data-year="114">114</button>
+          <button class="chip-btn year-chip" data-year="113">113</button>
+          <button class="chip-btn year-chip" data-year="112">112</button>
+          <button class="chip-btn year-chip" data-year="111">111</button>
+          <button class="chip-btn year-chip" data-year="110">110</button>
+          <button class="chip-btn year-chip" data-year="109">109</button>
+          <button class="chip-btn year-chip" data-year="108">108</button>
+          <button class="chip-btn year-chip" data-year="107">107</button>
+          <button class="chip-btn year-chip" data-year="106">106</button>
+          <button class="chip-btn year-chip" data-year="105">105</button>
+          <button class="chip-btn year-chip" data-year="104">104</button>
+        </div>
+
+        <!-- 公民領域單元 (4欄×1行緊湊網格) -->
+        <div class="filter-section-row">
+          <div class="filter-section-title"><i class="fa-solid fa-shapes"></i> 公民領域</div>
+          <button class="chip-btn chip-mini cat-chip active" data-cat="all">全部</button>
+        </div>
+        <div class="grid-chips-cats">
+          <button class="chip-btn cat-chip" data-cat="法律與生活"><i class="fa-solid fa-scale-balanced"></i> 法律</button>
+          <button class="chip-btn cat-chip" data-cat="民主政治"><i class="fa-solid fa-landmark-dome"></i> 政治</button>
+          <button class="chip-btn cat-chip" data-cat="經濟與生活"><i class="fa-solid fa-chart-line"></i> 經濟</button>
+          <button class="chip-btn cat-chip" data-cat="個人與社會"><i class="fa-solid fa-people-roof"></i> 社會</button>
+        </div>
+      </div>
+
+      <div class="drawer-content">
+        <div class="drawer-grid-header">
+          <span><i class="fa-solid fa-grip"></i> 題號快速跳轉</span>
+          <span id="drawer-count-badge" class="drawer-count-badge">共 116 題</span>
+        </div>
+        <div id="drawer-grid" class="question-grid">
+          <!-- 題號 1 ~ 116 卡片網格 -->
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 網頁左下角吉祥物 (LiyuChillGuy) -->
+  <!-- 懸停會霓虹彩色發光抖動，可以移動到任何地方，路徑 image/LiyuChillGuy.svg -->
+  <div id="mascot-container" title="我是吉祥物快樂鯉魚秋老虎！可以把我拖曳到畫面任何地方喔！">
+    <div class="mascot-img-wrap">
+      <img src="image/LiyuChillGuy.svg" alt="快樂鯉魚秋老虎吉祥物" class="mascot-img">
+    </div>
+  </div>
+
+  <!-- 頁面底部 (Footer) 嚴格遵守規範 -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <!-- 依最新需求：FB粉絲專頁 快樂鯉魚秋老虎 改成 快樂鯉魚秋老虎 -->
+      <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer" class="fb-fanpage-link" title="前往 Facebook 粉絲專頁：快樂鯉魚秋老虎">
+        <i class="fa-brands fa-facebook"></i>
+        <span>快樂鯉魚秋老虎</span>
+      </a>
+
+      <!-- 頁面下方出現 Copyright -->
+      <p class="copyright-text">
+        Copyright © Liyuchiutiger Gongminshen
+      </p>
+    </div>
+  </footer>
+
+  <!-- 本機資料自動儲存、匯入/匯出與一鍵清除彈窗 -->
+  <div id="data-modal-overlay" class="ai-modal-overlay">
+    <div class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+      <div class="ai-modal-header">
+        <div id="data-modal-title" class="ai-modal-title">
+          <i class="fa-solid fa-sliders"></i>
+          <span>本機設定管理與備份還原</span>
+        </div>
+        <button id="btn-close-data-modal" class="btn-icon" title="關閉設定視窗 (Esc)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="ai-modal-body">
+        <div class="data-autosave-banner">
+          <i class="fa-solid fa-hard-drive"></i>
+          <span>所有作答進度、錯題收藏、外觀偏好與 AI 設定皆會<strong>自動儲存於本機瀏覽器</strong>。</span>
+        </div>
+
+        <div id="data-summary-grid" class="data-summary-grid">
+          <!-- 由 JS 動態填入本機儲存統計 -->
+        </div>
+
+        <div class="data-section-card">
+          <div class="data-section-title"><i class="fa-solid fa-file-export"></i> 匯出與匯入設定檔 (.json)</div>
+          <label class="data-checkbox-label">
+            <input type="checkbox" id="chk-export-apikey">
+            <span>匯出時一併包含 Gemini API Key（僅限個人跨裝置備份，請勿外流檔案）</span>
+          </label>
+          <div class="data-btn-row">
+            <button type="button" id="btn-export-settings" class="btn-ai-secondary">
+              <i class="fa-solid fa-download"></i> 匯出設定與進度
+            </button>
+            <button type="button" id="btn-import-settings" class="btn-ai-primary">
+              <i class="fa-solid fa-upload"></i> 匯入設定還原
+            </button>
+            <input type="file" id="input-import-file" accept=".json,application/json" style="display: none;">
+          </div>
+        </div>
+
+        <div class="data-danger-card">
+          <div class="data-section-title danger"><i class="fa-solid fa-triangle-exclamation"></i> 一鍵清除所有設定</div>
+          <p class="data-danger-desc">將清空本機儲存的所有作答紀錄、錯題收藏、AI API Key、AI 解析快取與介面偏好，並恢復預設狀態。</p>
+          <button type="button" id="btn-reset-all" class="btn-danger-full">
+            <i class="fa-solid fa-trash-can"></i> 一鍵清除全部本機設定與紀錄
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 錯題弱點總診斷彈窗 -->
+  <div id="diagnose-modal-overlay" class="ai-modal-overlay">
+    <div class="ai-modal diagnose-modal" role="dialog" aria-modal="true" aria-labelledby="diagnose-modal-title">
+      <div class="ai-modal-header">
+        <div id="diagnose-modal-title" class="ai-modal-title">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span>公民神AI 錯題弱點總診斷報告</span>
+        </div>
+        <button id="btn-close-diagnose-modal" class="btn-icon" title="關閉診斷報告 (Esc)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="diagnose-modal-body" class="diagnose-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 輕量 Toast 通知容器 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 108 課綱學習內容條目反向複習分析彈窗 -->
+  <div id="curriculum-modal-overlay" class="ai-modal-overlay">
+    <div id="curriculum-modal" class="ai-modal curr-modal" role="dialog" aria-modal="true" aria-labelledby="curr-modal-title">
+      <div class="ai-modal-header">
+        <div id="curr-modal-title" class="ai-modal-title">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <span>108 課綱學習內容反向複習與考點分析</span>
+        </div>
+        <button id="btn-close-curr-modal" class="btn-icon" title="關閉課綱複習視窗 (Esc)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="curr-toolbar">
+        <div class="curr-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="curr-search-input" class="ai-form-input" placeholder="搜尋條目代碼（如 公Bl-IV-2）或關鍵字（如 機會成本、刑法、媒體）...">
+        </div>
+        <div class="curr-theme-filters" id="curr-theme-filters">
+          <button type="button" class="chip-btn curr-theme-chip active" data-theme="all"><i class="fa-solid fa-layer-group"></i> 全部條目</button>
+          <button type="button" class="chip-btn curr-theme-chip" data-theme="A."><i class="fa-solid fa-id-card"></i> A.公民與人權</button>
+          <button type="button" class="chip-btn curr-theme-chip" data-theme="B."><i class="fa-solid fa-landmark"></i> B.制度與法律經濟</button>
+          <button type="button" class="chip-btn curr-theme-chip" data-theme="C."><i class="fa-solid fa-people-group"></i> C.治理與市場</button>
+          <button type="button" class="chip-btn curr-theme-chip" data-theme="D."><i class="fa-solid fa-scale-balanced"></i> D.公平與全球化</button>
+        </div>
+      </div>
+
+      <div class="curr-workspace">
+        <div id="curr-list" class="curr-list">
+          <!-- 課綱條目清單由 JS 動態產生 -->
+        </div>
+
+        <div id="curr-detail-panel" class="curr-detail-panel">
+          <div class="curr-empty-state">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <p>請從左側點選任一項「108 課綱學習內容條目」，即可找出相關歷屆會考題並啟動 AI 反向複習分析！</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini AI 設定彈窗 (Modal) -->
+  <div id="ai-modal-overlay" class="ai-modal-overlay">
+    <div id="ai-settings-modal" class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+      <div class="ai-modal-header">
+        <div id="ai-modal-title" class="ai-modal-title">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Gemini AI 助教設定</span>
+        </div>
+        <button id="btn-close-ai-modal" class="btn-icon" title="關閉設定視窗 (Esc)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="ai-modal-body">
+        <p class="ai-modal-desc">
+          輸入您自己的 <strong>Google Gemini API Key</strong>，即可啟用會考公民 AI 深度解析、108 課綱學習內容條目比對與課堂追問功能。
+        </p>
+
+        <div class="ai-form-group">
+          <label for="ai-api-key-input" class="ai-form-label">
+            <i class="fa-solid fa-key"></i> Gemini API Key
+          </label>
+          <div class="ai-key-input-wrap">
+            <input type="password" id="ai-api-key-input" class="ai-form-input" placeholder="請貼上您的 Gemini API Key (AIza...)" autocomplete="off">
+            <button type="button" id="btn-toggle-key-vis" class="ai-eye-btn" title="顯示或隱藏 API Key">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <div class="ai-form-hint">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>金鑰僅儲存於您本機瀏覽器的 <code>localStorage</code>，不會上傳至任何第三方伺服器。</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="ai-link">前往 Google AI Studio 取得金鑰 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </div>
+
+        <div class="ai-form-group">
+          <label for="ai-model-select" class="ai-form-label">
+            <i class="fa-solid fa-microchip"></i> 選擇 Gemini 模型
+          </label>
+          <select id="ai-model-select" class="ai-form-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推薦：速度快、適合課堂即時解析）</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro（深度推理、解析更詳盡）</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash（穩定快速備選）</option>
+          </select>
+        </div>
+
+        <div id="ai-modal-status" class="ai-modal-status" style="display: none;"></div>
+      </div>
+
+      <div class="ai-modal-footer">
+        <div class="ai-modal-footer-left">
+          <button type="button" id="btn-ai-clear-key" class="btn-ai-ghost" title="清除儲存的 API Key">
+            <i class="fa-solid fa-trash-can"></i> 清除金鑰
+          </button>
+          <button type="button" id="btn-ai-clear-cache" class="btn-ai-ghost" title="清除已快取的題目 AI 解析">
+            <i class="fa-solid fa-broom"></i> 清除快取
+          </button>
+        </div>
+        <div class="ai-modal-footer-right">
+          <button type="button" id="btn-ai-test" class="btn-ai-secondary">
+            <i class="fa-solid fa-plug"></i> 測試連線
+          </button>
+          <button type="button" id="btn-ai-save" class="btn-ai-primary">
+            <i class="fa-solid fa-floppy-disk"></i> 儲存設定
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 題庫與核心腳本 -->
+  <script src="questions.js"></script>
+  <script src="curriculum.js"></script>
+  <script src="gemini-ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
